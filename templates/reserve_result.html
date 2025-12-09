@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Бронирование — успешно{% endblock %}
+{% block content %}
+<h2>Бронирование подтверждено</h2>
+<p>Код брони: <strong>{{ reservation.reservation_code }}</strong></p>
+<p>Товар: {{ product.name }} ({{ reservation.quantity }} шт.)</p>
+<p>Покажите QR при получении:</p>
+<img src="{{ qr_data_uri }}" alt="QR код брони">
+<a href="/">На главную</a>
+{% endblock %}

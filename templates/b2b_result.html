@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}B2B — подтверждение{% endblock %}
+{% block content %}
+<h2>Заказ принят</h2>
+<p>Заказ №<strong>{{ order.id }}</strong></p>
+<p>INN: {{ order.inn }}</p>
+<p>Товар: {{ product.name }} — {{ order.quantity }} шт.</p>
+<p>Детали: <pre style="white-space:pre-wrap">{{ order.details }}</pre></p>
+<p>
+  <a class="btn btn-primary" href="{{ url_for('b2b_invoice', order_id=order.id) }}">Скачать XML-счёт</a>
+  <a class="btn btn-ghost" href="/">На главную</a>
+</p>
+{% endblock %}

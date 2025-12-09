@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Бронирование{% endblock %}
+{% block content %}
+<h2>Бронирование товара</h2>
+<form method="POST">
+<label>Имя <input name="full_name" required></label><br>
+<label>Телефон <input name="phone" required></label><br>
+<label>Товар
+<select name="product_id" required>
+<option value="">— выберите —</option>
+{% for p in products %}
+<option value="{{ p.id }}">{{ p.name }} — {{ p.brand }} ({{ p.stock }} в наличии)</option>
+{% endfor %}
+</select>
+</label><br>
+<label>Количество <input name="quantity" type="number" value="1" min="1" required></label><br>
+<button type="submit">Забронировать</button>
+</form>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Админ: товары{% endblock %}
+
+{% block content %}
+<h2>Управление товарами</h2>
+
+<div style="display:flex;gap:18px;align-items:flex-start;margin-bottom:18px;">
+  <!-- Форма добавления товара -->
+  <div style="flex:1;padding:12px;background:var(--glass);border-radius:12px;">
+    <h3>Добавить товар</h3>
+    <form method="POST" action="/admin/products">
+      <label>Название<br><input name="name" required></label><br><br>
+      <label>Бренд<br><input name="brand"></label><br><br>
+      <label>Категория<br><input name="category" placeholder="wine, beer, snack"></label><br><br>
+      <label>Цена<br><input name="price" type="number" step="0.01"></label><br><br>
+      <label>Остаток<br><input name="stock" type="number"></label><br><br>
+      <label>Фото<br><input type="file" name="image" accept="image/*"></label><br><br>
+      <label>Крепость (%)<br><input name="alcohol_strength" type="number" step="0.1"></label><br><br>
+      <label>Состав<br><textarea name="ingredients"></textarea></label><br><br>
+      <label>Пищевая ценность<br><textarea name="nutrition"></textarea></label><br><br>
+      <label>Описание<br><textarea name="description"></textarea></label><br><br>
+      <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+  </div>
+
+  <!-- Таблица каталога -->
+  <div style="flex:2;padding:12px;background:var(--glass);border-radius:12px;">
+    <h3>Каталог</h3>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="text-align:left;color:var(--muted)">
+            <th style="padding:8px">ID</th>
+            <th style="padding:8px">Название</th>
+            <th style="padding:8px">Бренд</th>
+            <th style="padding:8px">Категория</th>
+            <th style="padding:8px">Цена</th>
+            <th style="padding:8px">Остаток</th>
+            <th style="padding:8px">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr style="border-top:1px solid rgba(255,255,255,0.03)">
+              <td style="padding:8px;vertical-align:top">{{ p.id }}</td>
+              <td style="padding:8px;vertical-align:top">{{ p.name }}</td>
+              <td style="padding:8px;vertical-align:top">{{ p.brand }}</td>
+              <td style="padding:8px;vertical-align:top">{{ p.category }}</td>
+              <td style="padding:8px;vertical-align:top">{{ '%.2f'|format(p.price) }} ₽</td>
+              <td style="padding:8px;vertical-align:top">{{ p.stock }}</td>
+              <td style="padding:8px;vertical-align:top">
+                <form onsubmit="return confirm('Удалить товар?')" method="POST" style="display:inline">
+                  <input type="hidden" name="_method" value="DELETE">
+                  <input type="hidden" name="product_id" value="{{ p.id }}">
+                  <button type="submit" class="btn" style="background:red;color:white;border:none;padding:6px 8px;border-radius:6px">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" style="padding:12px;color:var(--muted)">Каталог пуст</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr style="margin:18px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+<!-- Резервации -->
+<h3>Резервации</h3>
+{% if reservations %}
+  <div style="overflow-x:auto;margin-bottom:18px">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="text-align:left;color:var(--muted)">
+          <th style="padding:8px">ID</th>
+          <th style="padding:8px">Клиент</th>
+          <th style="padding:8px">Товар</th>
+          <th style="padding:8px">Кол-во</th>
+          <th style="padding:8px">Подтверждён</th>
+          <th style="padding:8px">Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+          <tr style="border-top:1px solid rgba(255,255,255,0.03)">
+            <td style="padding:8px;vertical-align:top">{{ r.id }}</td>
+            <td style="padding:8px;vertical-align:top">
+              {{ r.full_name }}<br><small class="brand-small">{{ r.phone }}</small>
+            </td>
+            <td style="padding:8px;vertical-align:top">
+              {% if product_map and product_map.get(r.product_id) %}
+                {{ product_map[r.product_id].name }}
+              {% else %}
+                ID {{ r.product_id }}
+              {% endif %}
+            </td>
+            <td style="padding:8px;vertical-align:top">{{ r.quantity }}</td>
+            <td style="padding:8px;vertical-align:top">{{ 'Да' if r.confirmed else 'Нет' }}</td>
+            <td style="padding:8px;vertical-align:top">
+              {% if not r.confirmed %}
+                <form method="POST" action="/admin/confirm_reservation" style="display:inline">
+                  <input type="hidden" name="reservation_id" value="{{ r.id }}">
+                  <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </form>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p style="color:var(--muted)">Резерваций нет.</p>
+{% endif %}
+
+<hr style="margin:18px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+
+<!-- B2B заказы -->
+<h3>B2B заказы</h3>
+{% if orders %}
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="text-align:left;color:var(--muted)">
+          <th style="padding:8px">ID</th>
+          <th style="padding:8px">INN</th>
+          <th style="padding:8px">Детали</th>
+          <th style="padding:8px">Товар</th>
+          <th style="padding:8px">Кол-во</th>
+          <th style="padding:8px">Подтверждён</th>
+          <th style="padding:8px">Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr style="border-top:1px solid rgba(255,255,255,0.03)">
+            <td style="padding:8px;vertical-align:top">{{ o.id }}</td>
+            <td style="padding:8px;vertical-align:top">{{ o.inn }}</td>
+            <td style="padding:8px;vertical-align:top;max-width:320px;white-space:pre-wrap">{{ o.details }}</td>
+            <td style="padding:8px;vertical-align:top">
+              {% if product_map and product_map.get(o.product_id) %}
+                {{ product_map[o.product_id].name }}
+              {% else %}
+                ID {{ o.product_id }}
+              {% endif %}
+            </td>
+            <td style="padding:8px;vertical-align:top">{{ o.quantity }}</td>
+            <td style="padding:8px;vertical-align:top">{{ 'Да' if o.confirmed else 'Нет' }}</td>
+            <td style="padding:8px;vertical-align:top">
+              {% if not o.confirmed %}
+                <form method="POST" action="/admin/confirm_b2b" style="display:inline">
+                  <input type="hidden" name="order_id" value="{{ o.id }}">
+                  <button type="submit" class="btn btn-primary">Подтвердить</button>
+                </form>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p style="color:var(--muted)">B2B заказов нет.</p>
+{% endif %}
+
+{% endblock %}
